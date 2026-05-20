@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Generador de Queries SQL v2.0</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1e1e2e;
+      color: #cdd6f4;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 30px 16px;
+    }
+
+    .container {
+      background: #181825;
+      border: 1px solid #313244;
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 860px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #cba6f7;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h1 span.badge {
+      font-size: 0.65rem;
+      background: #313244;
+      color: #a6adc8;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Sección ── */
+    .section {
+      background: #1e1e2e;
+      border: 1px solid #313244;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #6c7086;
+      margin-bottom: 14px;
+    }
+
+    /* ── Radio grupos ── */
+    .radio-group-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #a6adc8;
+      margin-bottom: 8px;
+      margin-top: 4px;
+    }
+
+    .radio-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .radio-card {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #313244;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-size: 0.85rem;
+      color: #cdd6f4;
+      user-select: none;
+    }
+
+    .radio-card:hover {
+      border-color: #585b70;
+      background: #3d3f55;
+    }
+
+    .radio-card input[type="radio"] {
+      accent-color: #cba6f7;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Colores por tipo */
+    .radio-card.select-type:has(input:checked) {
+      border-color: #89b4fa;
+      background: #1e3a5f;
+      color: #89b4fa;
+    }
+
+    .radio-card.delete-type:has(input:checked) {
+      border-color: #f38ba8;
+      background: #4a1a25;
+      color: #f38ba8;
+    }
+
+    .divider-section {
+      border: none;
+      border-top: 1px solid #313244;
+      margin: 14px 0;
+    }
+
+    /* ── Textarea IDs ── */
+    .ids-textarea {
+      width: 100%;
+      min-height: 130px;
+      background: #11111b;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      color: #cdd6f4;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.88rem;
+      padding: 12px 14px;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      line-height: 1.6;
+    }
+
+    .ids-textarea:focus {
+      border-color: #cba6f7;
+    }
+
+    .ids-textarea::placeholder {
+      color: #45475a;
+    }
+
+    .ids-hint {
+      font-size: 0.72rem;
+      color: #585b70;
+      margin-top: 6px;
+    }
+
+    /* ── Botones acción ── */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      padding: 9px 20px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      letter-spacing: 0.2px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: #cba6f7;
+      color: #1e1e2e;
+    }
+    .btn-primary:hover { background: #b48ee8; }
+
+    .btn-copy {
+      background: #89b4fa;
+      color: #1e1e2e;
+    }
+    .btn-copy:hover { background: #74a0e8; }
+
+    .btn-clear {
+      background: #313244;
+      color: #cdd6f4;
+    }
+    .btn-clear:hover { background: #45475a; }
+
+    .btn-copy-success {
+      background: #a6e3a1 !important;
+      color: #1e1e2e !important;
+    }
+
+    /* ── Query output ── */
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .output-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #6c7086;
+    }
+
+    .output-badge {
+      font-size: 0.68rem;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .badge-select { background: #1e3a5f; color: #89b4fa; }
+    .badge-delete { background: #4a1a25; color: #f38ba8; }
+
+    .query-output {
+      width: 100%;
+      min-height: 200px;
+      background: #11111b;
+      border: 1px solid #313244;
+      border-radius: 8px;
+      color: #a6e3a1;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.82rem;
+      padding: 14px 16px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.7;
+      transition: border-color 0.2s;
+    }
+
+    .query-output:focus { border-color: #585b70; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: #45475a;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: #a6e3a1;
+      color: #1e1e2e;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>
+    🗄️ Generador de Queries SQL
+    <span class="badge">v2.0</span>
+  </h1>
+
+  <!-- Tipo de Query -->
+  <div class="section">
+    <div class="section-title">Tipo de Query</div>
+
+    <div class="radio-group-label">SELECT Queries</div>
+    <div class="radio-row">
+      <label class="radio-card select-type">
+        <input type="radio" name="queryType" value="select_nodo" checked />
+        🔍 SELECT Nodo
+      </label>
+      <label class="radio-card select-type">
+        <input type="radio" name="queryType" value="select_inscripcion" />
+        📋 SELECT Inscripción
+      </label>
+    </div>
+
+    <hr class="divider-section"/>
+
+    <div class="radio-group-label">DELETE Queries</div>
+    <div class="radio-row">
+      <label class="radio-card delete-type">
+        <input type="radio" name="queryType" value="delete_gen" />
+        🗑️ DELETE PIQDBAGR_GEN
+      </label>
+      <label class="radio-card delete-type">
+        <input type="radio" name="queryType" value="delete_appr" />
+        🗑️ DELETE PIQDBAGR_APPR
+      </label>
+      <label class="radio-card delete-type">
+        <input type="radio" name="queryType" value="delete_assignm" />
+        🗑️ DELETE PIQDBAGR_ASSIGNM
+      </label>
+    </div>
+  </div>
+
+  <!-- IDs -->
+  <div class="section">
+    <div class="section-title">IDs de entrada</div>
+    <textarea
+      id="idsInput"
+      class="ids-textarea"
+      placeholder="Ingresa los IDs (uno por línea):&#10;&#10;ABC123&#10;DEF456&#10;GHI789"
+    ></textarea>
+    <p class="ids-hint">💡 Cada ID en una línea separada. Se formatearán automáticamente con comillas.</p>
+  </div>
+
+  <!-- Botones -->
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="generateQuery()">
+      ⚡ Generar Query
+    </button>
+    <button class="btn btn-copy" id="btnCopy" onclick="copyQuery()">
+      📋 Copiar Query
+    </button>
+    <button class="btn btn-clear" onclick="clearAll()">
+      🧹 Limpiar
+    </button>
+  </div>
+
+  <!-- Output -->
+  <div class="section">
+    <div class="output-header">
+      <div class="output-label">Query Generada</div>
+      <span class="output-badge" id="outputBadge"></span>
+    </div>
+    <textarea id="queryOutput" class="query-output" readonly placeholder="La query generada aparecerá aquí..."></textarea>
+  </div>
+
+  <div class="footer-note">
+    📎 Se usará el portapapeles del sistema &nbsp;|&nbsp; Los IDs se formatean automáticamente
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div id="toast">✅ Query copiada al portapapeles</div>
+
+<script>
+  // ── Templates de queries ──────────────────────────────────────────
+  const QUERIES = {
+
+    select_nodo: (ids) => `SELECT 
+    AGRID, 
+    APR_AGRID as "USAR_PARA_ELIMINAR_GEN_Y_APPR", 
+    AGRTYPE, 
+    ES_DUPLICADO,
+    GRADESYM,   
+    FECHA_FORMATEADA,
+    AGRDATE,
+    TOTAL_DUPLICADOS,
+    NOTAS_DIFERENTES,
+    CASE 
+        WHEN NOTAS_DIFERENTES > 1 THEN 'REVISAR - NOTAS DISTINTAS'
+        ELSE 'MISMO GRADESYM - MOSTRAR MAS ANTIGUO'
+    END AS OBSERVACION
+FROM (
+    SELECT 
+        asm.AGRID, 
+        apr.AGRID as APR_AGRID, 
+        apr.AGRTYPE, 
+        'DUPLICADO' AS ES_DUPLICADO,
+        gen.GRADESYM,   
+        CONCAT(CONCAT(CONCAT(CONCAT(
+            SUBSTR(gen.AGRDATE, 7, 2), '.'), 
+            SUBSTR(gen.AGRDATE, 5, 2)), '.'), 
+            SUBSTR(gen.AGRDATE, 1, 4)) as FECHA_FORMATEADA,
+        gen.AGRDATE,
+        COUNT(*) OVER (PARTITION BY asm.AGRID, apr.AGRTYPE) as TOTAL_DUPLICADOS,
+        COUNT(DISTINCT gen.GRADESYM) OVER (PARTITION BY asm.AGRID, apr.AGRTYPE) as NOTAS_DIFERENTES,
+        ROW_NUMBER() OVER (
+            PARTITION BY asm.AGRID, apr.AGRTYPE 
+            ORDER BY gen.AGRDATE ASC
+        ) as RANKING_ANTIGUO
+    FROM PIQDBAGR_ASSIGNM asm
+    INNER JOIN piqdbagr_appr apr ON asm.agrid = apr.upagrid
+    INNER JOIN piqdbagr_gen gen ON apr.agrid = gen.agrid
+    WHERE asm.MODREG_ID in (
+        ${ids}
+    )
+) datos
+WHERE TOTAL_DUPLICADOS > 1  -- Solo duplicados
+AND (
+    NOTAS_DIFERENTES > 1  -- Si tienen notas diferentes, mostrar todos
+    OR 
+    (NOTAS_DIFERENTES = 1 AND RANKING_ANTIGUO = 1)  -- Si misma nota, solo el más antiguo
+)
+ORDER BY AGRID DESC, AGRDATE ASC;`,
+
+    select_inscripcion: (ids) => `SELECT 
+    MODREG_ID,
+    PADRE as "USAR_PARA_ELIMINAR_ASSIGNM", 
+    HIJO as "USAR_PARA_ELIMINAR_GEN_Y_APPR", 
+    AGRTYPE, 
+    ES_DUPLICADO,
+    GRADESYM,   
+    FECHA_FORMATEADA,
+    AGRDATE,
+    TOTAL_DUPLICADOS,
+    NOTAS_DIFERENTES,
+    CANTIDAD_HIJOS,
+    CASE 
+        WHEN CANTIDAD_HIJOS = 1 THEN 'DUPLICADO A ELIMINAR - SOLO 1 HIJO'
+        WHEN NOTAS_DIFERENTES > 1 THEN 'REVISAR - NOTAS DISTINTAS'
+        ELSE 'ORIGINAL - MÚLTIPLES HIJOS'
+    END AS OBSERVACION
+FROM (
+    SELECT 
+        asm.MODREG_ID,
+        asm.AGRID AS PADRE, 
+        apr.AGRID AS HIJO, 
+        apr.AGRTYPE, 
+        'DUPLICADO' AS ES_DUPLICADO,
+        gen.GRADESYM,   
+        CONCAT(CONCAT(CONCAT(CONCAT(
+            SUBSTR(gen.AGRDATE, 7, 2), '.'), 
+            SUBSTR(gen.AGRDATE, 5, 2)), '.'), 
+            SUBSTR(gen.AGRDATE, 1, 4)) as FECHA_FORMATEADA,
+        gen.AGRDATE,
+        COUNT(*) OVER (PARTITION BY asm.MODREG_ID, apr.AGRTYPE) as TOTAL_DUPLICADOS,
+        COUNT(DISTINCT gen.GRADESYM) OVER (PARTITION BY asm.MODREG_ID, apr.AGRTYPE) as NOTAS_DIFERENTES,
+        COUNT(*) OVER (PARTITION BY asm.AGRID) as CANTIDAD_HIJOS,
+        ROW_NUMBER() OVER (
+            PARTITION BY asm.AGRID, apr.AGRTYPE 
+            ORDER BY gen.AGRDATE ASC
+        ) as RANKING_ANTIGUO
+    FROM PIQDBAGR_ASSIGNM asm
+    INNER JOIN piqdbagr_appr apr ON asm.agrid = apr.upagrid
+    INNER JOIN piqdbagr_gen gen ON apr.agrid = gen.agrid
+    WHERE asm.MODREG_ID in (
+        ${ids}
+    )
+) datos
+WHERE TOTAL_DUPLICADOS > 1  -- Solo duplicados
+ORDER BY PADRE DESC, AGRDATE ASC;`,
+
+    delete_gen: (ids) => `DELETE FROM PIQDBAGR_GEN
+WHERE AGRID IN (
+    ${ids}
+);`,
+
+    delete_appr: (ids) => `DELETE FROM PIQDBAGR_APPR
+WHERE AGRID IN (
+    ${ids}
+);`,
+
+    delete_assignm: (ids) => `DELETE FROM PIQDBAGR_ASSIGNM
+WHERE AGRID IN (
+    ${ids}
+);`
+  };
+
+  // ── Helpers ───────────────────────────────────────────────────────
+  function getSelectedType() {
+    return document.querySelector('input[name="queryType"]:checked').value;
+  }
+
+  function parseIds() {
+    const raw = document.getElementById('idsInput').value;
+    const lines = raw.split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
+
+    if (lines.length === 0) return null;
+
+    return lines.map(id => `'${id}'`).join(',\n        ');
+  }
+
+  function showToast(msg = '✅ Query copiada al portapapeles') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function updateBadge(type) {
+    const badge = document.getElementById('outputBadge');
+    const isSelect = type.startsWith('select');
+    badge.style.display = 'inline-block';
+    badge.className = 'output-badge ' + (isSelect ? 'badge-select' : 'badge-delete');
+    badge.textContent = isSelect ? '🔍 SELECT' : '🗑️ DELETE';
+  }
+
+  // ── Acciones principales ──────────────────────────────────────────
+  function generateQuery() {
+    const type = getSelectedType();
+    const ids  = parseIds();
+
+    if (!ids) {
+      document.getElementById('queryOutput').value = '⚠️  Ingresa al menos un ID antes de generar la query.';
+      return;
+    }
+
+    const query = QUERIES[type](ids);
+    document.getElementById('queryOutput').value = query;
+    updateBadge(type);
+  }
+
+  function copyQuery() {
+    const output = document.getElementById('queryOutput').value;
+    if (!output || output.startsWith('⚠️')) {
+      showToast('⚠️ Genera una query primero');
+      return;
+    }
+
+    navigator.clipboard.writeText(output).then(() => {
+      const btn = document.getElementById('btnCopy');
+      btn.classList.add('btn-copy-success');
+      btn.textContent = '✅ Copiado!';
+      showToast();
+      setTimeout(() => {
+        btn.classList.remove('btn-copy-success');
+        btn.innerHTML = '📋 Copiar Query';
+      }, 2000);
+    }).catch(() => {
+      // Fallback para navegadores sin clipboard API
+      document.getElementById('queryOutput').select();
+      document.execCommand('copy');
+      showToast();
+    });
+  }
+
+  function clearAll() {
+    document.getElementById('idsInput').value = '';
+    document.getElementById('queryOutput').value = '';
+    document.getElementById('outputBadge').style.display = 'none';
+    document.querySelector('input[name="queryType"][value="select_nodo"]').checked = true;
+  }
+
+  // Generar automáticamente al cambiar el tipo si ya hay IDs
+  document.querySelectorAll('input[name="queryType"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+      const hasIds = document.getElementById('idsInput').value.trim().length > 0;
+      const hasOutput = document.getElementById('queryOutput').value.trim().length > 0;
+      if (hasIds && hasOutput) generateQuery();
+    });
+  });
+</script>
+
+</body>
+</html>
